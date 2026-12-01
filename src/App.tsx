@@ -7,6 +7,7 @@ import type { GamesId } from './data/types'
 import { href, useRoute } from './lib/router'
 import { GamesIndex, GamesPage } from './pages/GamesPages'
 import { Home } from './pages/Home'
+import { TidbitsPage } from './pages/TidbitsPage'
 import { TributesPage } from './pages/TributesPage'
 import { VictorsPage } from './pages/VictorsPage'
 
@@ -50,6 +51,9 @@ export function App() {
   } else if (path === '/victors') {
     page = <VictorsPage />
     title = 'Victors'
+  } else if (path === '/tidbits') {
+    page = <TidbitsPage params={params} />
+    title = 'Tidbits'
   }
 
   useEffect(() => {

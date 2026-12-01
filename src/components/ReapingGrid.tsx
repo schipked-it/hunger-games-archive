@@ -1,6 +1,7 @@
 import { GAMES_IDS } from '../data/games'
 import { TRIBUTES } from '../data/tributes'
 import type { GamesId } from '../data/types'
+import { TIDBITS } from '../data/tidbits'
 import { VICTORS } from '../data/victors'
 import { href } from '../lib/router'
 import { displayName, ordinal } from '../lib/tributes'
@@ -14,7 +15,11 @@ interface Row {
   games: number
   dots: Dot[]
   documented: boolean
+  /** Mentioned in passing somewhere in the story. */
+  mentioned: boolean
 }
+
+const MENTIONED = new Set(TIDBITS.map((t) => t.games).filter((g): g is number => g !== undefined))
 
 const QUELLS = [25, 50, 75]
 
@@ -39,7 +44,7 @@ function buildRows(): Row[] {
       }
     }
     while (dots.length < slots) dots.push({ kind: 'lost' })
-    rows.push({ games: g, dots, documented })
+    rows.push({ games: g, dots, documented, mentioned: !documented && MENTIONED.has(g) })
   }
   return rows
 }
@@ -72,7 +77,8 @@ export function ReapingGrid() {
             </p>
             <ol className="reaping-grid__rows">
               {col.map((row) => {
-                const label = QUELLS.includes(row.games) || row.documented || row.games % 5 === 0 || row.games === 1
+                const label =
+                  QUELLS.includes(row.games) || row.documented || row.mentioned || row.games % 5 === 0 || row.games === 1
                 const body = (
                   <>
                     <span className={`reaping-grid__num${label ? '' : ' is-quiet'}`}>{row.games}</span>
@@ -91,10 +97,17 @@ export function ReapingGrid() {
                 return (
                   <li
                     key={row.games}
-                    className={`reaping-grid__row${row.documented ? ' is-documented' : ''}${QUELLS.includes(row.games) ? ' is-quell' : ''}${row.games === 50 ? ' is-double' : ''}`}
+                    className={`reaping-grid__row${row.documented ? ' is-documented' : ''}${row.mentioned ? ' is-mentioned' : ''}${QUELLS.includes(row.games) ? ' is-quell' : ''}${row.games === 50 ? ' is-double' : ''}`}
                   >
                     {row.documented ? (
                       <a href={href(`/games/${row.games}`)} aria-label={`Open the ${ordinal(row.games)} Hunger Games`}>
+                        {body}
+                      </a>
+                    ) : row.mentioned ? (
+                      <a
+                        href={href('/tidbits', new URLSearchParams({ g: String(row.games) }))}
+                        aria-label={`Read what’s known about the ${ordinal(row.games)} Hunger Games`}
+                      >
                         {body}
                       </a>
                     ) : (
@@ -116,6 +129,9 @@ export function ReapingGrid() {
         </span>
         <span>
           <span className="cinder cinder--lost" aria-hidden="true" /> Lost to the record
+        </span>
+        <span>
+          <span className="reaping-grid__mark" aria-hidden="true">25</span> Mentioned in passing
         </span>
         <span className="reaping-grid__tally">
           {totals.known} of {totals.reaped.toLocaleString()} accounted for, {totals.victors} of them victors.

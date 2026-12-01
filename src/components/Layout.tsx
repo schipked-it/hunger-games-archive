@@ -6,6 +6,7 @@ const NAV = [
   { path: '/games', label: 'Games' },
   { path: '/tributes', label: 'Tributes' },
   { path: '/victors', label: 'Victors' },
+  { path: '/tidbits', label: 'Tidbits' },
 ]
 
 export function Header({ path }: { path: string }) {
@@ -13,7 +14,7 @@ export function Header({ path }: { path: string }) {
     <header className="site-header">
       <a className="brand" href={href('/')}>
         <Flame size={16} live />
-        <span>The Reaping Record</span>
+        <span className="brand__text">The Reaping Record</span>
       </a>
       <nav aria-label="Main">
         <ul>

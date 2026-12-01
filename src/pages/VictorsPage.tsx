@@ -5,6 +5,7 @@ import { useTributeDrawer } from '../components/drawer-context'
 import { DistrictTag, Flame } from '../components/marks'
 import { district } from '../data/districts'
 import { VICTORS } from '../data/victors'
+import { href } from '../lib/router'
 import { ordinal } from '../lib/tributes'
 
 type VSort = 'games' | 'district' | 'name'
@@ -52,6 +53,7 @@ export function VictorsPage() {
                 <>
                   {v.approx && <span title="Estimated from the text">≈</span>}
                   {ordinal(v.games)}
+                  {v.numberSource && <span className="victor-list__src">per {v.numberSource}</span>}
                 </>
               ) : (
                 <span className="muted">Year unknown</span>
@@ -77,7 +79,7 @@ export function VictorsPage() {
       </ol>
       <p className="footnote">
         The books never name the victors of Districts 5, 9 and 10 who died in the 75th; they appear in the tribute index by
-        district.
+        district. For every passing mention of an older Games, see <a href={href('/tidbits')}>Tidbits</a>.
       </p>
     </Page>
   )

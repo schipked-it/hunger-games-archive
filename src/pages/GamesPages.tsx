@@ -8,7 +8,7 @@ import { DistrictTag, Flame } from '../components/marks'
 import { district } from '../data/districts'
 import { GAMES, gamesById } from '../data/games'
 import { TRIBUTES } from '../data/tributes'
-import { OTHER_GAMES } from '../data/victors'
+import { TIDBITS } from '../data/tidbits'
 import type { GamesId, Tribute } from '../data/types'
 import { href } from '../lib/router'
 import { displayName, isDead, nameNote, placeSortValue, placementLabel } from '../lib/tributes'
@@ -26,16 +26,15 @@ export function GamesIndex() {
       <GamesBands />
       <section className="section" aria-labelledby="others-h">
         <header className="section__head">
-          <h2 id="others-h">Other Games the story mentions</h2>
+          <h2 id="others-h">The other seventy-one</h2>
+          <p>
+            Everything else is in passing: a tape rewatched, a year remembered, a victor’s story told over a drink.{' '}
+            {TIDBITS.length} of those moments are collected in Tidbits.
+          </p>
         </header>
-        <ul className="other-games">
-          {OTHER_GAMES.map((o) => (
-            <li key={o.games}>
-              <strong>{o.label}</strong>
-              <span>{o.detail}</span>
-            </li>
-          ))}
-        </ul>
+        <a className="button button--fire" href={href('/tidbits')}>
+          Read the tidbits
+        </a>
       </section>
     </Page>
   )

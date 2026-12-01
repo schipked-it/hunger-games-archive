@@ -81,6 +81,8 @@ export interface Victor {
   games?: number
   /** True when the Games number is a widely used estimate rather than stated outright. */
   approx?: boolean
+  /** Where the Games number comes from, when it isn't the books themselves. */
+  numberSource?: string
   how: string
   later?: string
   /** Matching tribute record, if one exists. */

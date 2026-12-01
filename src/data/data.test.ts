@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GAMES } from './games'
 import { TRIBUTES } from './tributes'
+import { TIDBITS } from './tidbits'
 import { VICTORS } from './victors'
 import { filterTributes, DEFAULT_QUERY, sortTributes, killCount, parseQuery, serializeQuery } from '../lib/tributes'
 
@@ -19,10 +20,26 @@ describe('tribute data', () => {
     }
   })
 
-  it('never puts more people in the 50th arena than it held', () => {
+  it('names all 48 who entered the 50th arena, four per district', () => {
     const inArena = TRIBUTES.filter((t) => t.games === 50 && !t.replaced)
-    expect(inArena.length).toBeLessThanOrEqual(48)
-    for (let d = 1; d <= 12; d++) expect(inArena.filter((t) => t.district === d).length).toBeLessThanOrEqual(4)
+    expect(inArena).toHaveLength(48)
+    for (let d = 1; d <= 12; d++) {
+      const district = inArena.filter((t) => t.district === d)
+      expect(district, `district ${d}`).toHaveLength(4)
+      expect(district.filter((t) => t.gender === 'F'), `district ${d} girls`).toHaveLength(2)
+    }
+  })
+
+  it('matches the book’s nightly counts for the 50th', () => {
+    const inArena = TRIBUTES.filter((t) => t.games === 50 && !t.replaced && t.outcome === 'arena')
+    const diedBy = (day: number) => inArena.filter((t) => t.day !== undefined && t.day <= day).length
+    // District 5's four are split between day one and day four, so count them separately.
+    const d5 = inArena.filter((t) => t.district === 5)
+    expect(diedBy(1) + 2).toBe(20)
+    expect(diedBy(2) + 2).toBe(22)
+    expect(diedBy(4) + d5.length).toBe(38)
+    expect(diedBy(5) + d5.length).toBe(43)
+    expect(diedBy(6) + d5.length).toBe(45)
   })
 
   it('places every 24-tribute Games consistently', () => {
@@ -37,6 +54,15 @@ describe('tribute data', () => {
       const first = g === 74 ? 3 : 2
       for (let p = first; p <= 24; p++) expect(covered.has(p), `${g}: ${p}`).toBe(true)
     }
+  })
+
+  it('places every 50th tribute from 2nd to 48th', () => {
+    const covered = new Set<number>()
+    for (const t of TRIBUTES.filter((x) => x.games === 50 && !x.replaced)) {
+      if (t.place) covered.add(t.place)
+      if (t.placeRange) for (let p = t.placeRange[0]; p <= t.placeRange[1]; p++) covered.add(p)
+    }
+    for (let p = 2; p <= 48; p++) expect(covered.has(p), `50th: ${p}`).toBe(true)
   })
 
   it('only credits kills to tributes in the same Games', () => {
@@ -59,6 +85,16 @@ describe('tribute data', () => {
   it('links victors to real tribute records', () => {
     const ids = new Set(TRIBUTES.map((t) => t.id))
     for (const v of VICTORS) if (v.tributeId) expect(ids.has(v.tributeId), v.id).toBe(true)
+  })
+
+  it('has unique tidbit ids, each with a source', () => {
+    const ids = TIDBITS.map((t) => t.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    const tributeIds = new Set(TRIBUTES.map((t) => t.id))
+    for (const t of TIDBITS) {
+      expect(t.source, t.id).toBeTruthy()
+      if (t.tributeId) expect(tributeIds.has(t.tributeId), t.id).toBe(true)
+    }
   })
 
   it('has metadata for each documented Games', () => {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { district } from '../data/districts'
 import { gamesById } from '../data/games'
 import { TRIBUTES } from '../data/tributes'
+import { VICTORS } from '../data/victors'
 import type { Tribute } from '../data/types'
 import { href } from '../lib/router'
 import {
@@ -96,6 +97,9 @@ function DrawerBody({ t, onClose, onOpen }: { t: Tribute; onClose: () => void; o
   const dead = isDead(t)
   const killers = (t.killerIds ?? []).map((k) => tributeById(k)).filter((x): x is Tribute => !!x)
   const otherRecords = t.name ? TRIBUTES.filter((x) => x.name === t.name && x.id !== t.id) : []
+  // Victors (and returning victors in the 75th) carry the story of how they won.
+  const victor = VICTORS.find((v) => v.tributeId === t.id || (t.name && v.name === t.name) || (t.label && v.name === t.label))
+  const showWin = victor && (t.outcome === 'victor' || t.wonGames || t.games === 75)
 
   return (
     <div className={`drawer__panel${dead ? ' is-fallen' : ''}${t.outcome === 'victor' ? ' is-victor' : ''}`}>
@@ -165,6 +169,9 @@ function DrawerBody({ t, onClose, onOpen }: { t: Tribute; onClose: () => void; o
         <Fact label="Gender">{GENDER_LABEL[t.gender]}</Fact>
         {t.age && <Fact label="Age">{t.ageNote ?? t.age}</Fact>}
         {t.wonGames && <Fact label="First won">{/^\d/.test(t.wonGames) ? `The ${t.wonGames}` : t.wonGames}</Fact>}
+        {showWin && (
+          <Fact label={t.outcome === 'victor' ? 'How they won' : 'How they first won'}>{victor.how}</Fact>
+        )}
         {t.mentor && <Fact label="Mentor">{t.mentor}</Fact>}
         {t.alliance && <Fact label="Allies">{t.alliance}</Fact>}
         {t.trainingScore !== undefined && <Fact label="Training score">{t.trainingScore}</Fact>}

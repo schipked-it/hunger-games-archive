@@ -62,7 +62,10 @@ export function VictorStrip() {
           )
         })}
       </ol>
-      <p className="victor-strip__key">≈ marks a Games number worked out from the books rather than stated outright.</p>
+      <p className="victor-strip__key">
+        ≈ marks a Games number worked out from the books rather than stated outright. A few numbers come from the films and
+        their tie-in material; the Victors page says which.
+      </p>
     </div>
   )
 }
